@@ -3,7 +3,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Stockage local (AsyncStorage). Aucun mot de passe n'est stocké ici.
 const KEYS = {
   SESSION: '@styleup/session', // { token, user }
-  ONBOARDING_DONE: '@styleup/onboardingDone', // l'écran d'accueil a déjà été vu
   PREFERENCES: '@styleup/preferences', // préférences de l'utilisateur
   LAST_EMAIL: '@styleup/lastEmail', // pré-remplissage de l'écran de connexion
 };
@@ -30,9 +29,6 @@ async function writeJson(key, value) {
 export const getSession = () => readJson(KEYS.SESSION, null);
 export const saveSession = (session) => writeJson(KEYS.SESSION, session);
 export const clearSession = () => AsyncStorage.removeItem(KEYS.SESSION);
-
-export const isOnboardingDone = () => readJson(KEYS.ONBOARDING_DONE, false);
-export const setOnboardingDone = () => writeJson(KEYS.ONBOARDING_DONE, true);
 
 export async function getPreferences() {
   const saved = await readJson(KEYS.PREFERENCES, {});

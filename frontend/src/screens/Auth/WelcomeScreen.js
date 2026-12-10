@@ -6,11 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AppButton from '../../components/AppButton';
 import BrandLogo from '../../components/BrandLogo';
-import { useAuth } from '../../context/AuthContext';
 import { colors, fonts, spacing } from '../../theme/theme';
 
-// Écran d'accueil affiché uniquement au premier lancement
-// (l'information "déjà vu" est enregistrée dans AsyncStorage).
+// Écran d'accueil : premier écran affiché tant que l'utilisateur n'est pas connecté
+// (au démarrage et après une déconnexion).
 
 const SLIDES = [
   {
@@ -32,8 +31,7 @@ const SLIDES = [
 
 const AUTO_SCROLL_MS = 4500;
 
-export default function WelcomeScreen() {
-  const { completeOnboarding } = useAuth();
+export default function WelcomeScreen({ navigation }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const listRef = useRef(null);
@@ -53,8 +51,6 @@ export default function WelcomeScreen() {
     setIndex(Math.round(event.nativeEvent.contentOffset.x / width));
   };
 
-  // En passant onboardingDone à true, le navigateur affiche automatiquement l'écran Connexion.
-  const start = () => completeOnboarding();
 
   return (
     <ImageBackground source={require('../../../assets/images/welcome.jpg')} style={styles.background} resizeMode="cover">
@@ -91,8 +87,8 @@ export default function WelcomeScreen() {
           </View>
 
           <View style={styles.actions}>
-            <AppButton title="Commencer" variant="glass" onPress={start} style={styles.button} />
-            <Pressable onPress={start} hitSlop={8}>
+            <AppButton title="Commencer" variant="glass" onPress={() => navigation.navigate('Register')} style={styles.button} />
+            <Pressable onPress={() => navigation.navigate('Login')} hitSlop={8}>
               <Text style={styles.link}>
                 Déjà un compte ? <Text style={styles.linkBold}>Se connecter</Text>
               </Text>

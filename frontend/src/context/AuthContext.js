@@ -13,7 +13,6 @@ const initialState = {
   isLoading: true, // vrai pendant la lecture du stockage local au démarrage
   user: null,
   token: null,
-  onboardingDone: false,
   preferences: storage.DEFAULT_PREFERENCES,
 };
 
@@ -27,8 +26,6 @@ function authReducer(state, action) {
       return { ...state, user: null, token: null };
     case 'UPDATE_USER':
       return { ...state, user: action.user };
-    case 'ONBOARDING_DONE':
-      return { ...state, onboardingDone: true };
     case 'SET_PREFERENCES':
       return { ...state, preferences: action.preferences };
     default:
@@ -56,11 +53,7 @@ export function AuthProvider({ children }) {
   // Au démarrage : restauration de la session et des préférences depuis AsyncStorage.
   useEffect(() => {
     async function bootstrap() {
-      const [session, onboardingDone, preferences] = await Promise.all([
-        storage.getSession(),
-        storage.isOnboardingDone(),
-        storage.getPreferences(),
-      ]);
+      const [session, preferences] = await Promise.all([storage.getSession(), storage.getPreferences()]);
 
       let user = session?.user ?? null;
       let token = session?.token ?? null;
@@ -80,7 +73,7 @@ export function AuthProvider({ children }) {
         }
       }
 
-      dispatch({ type: 'RESTORE', payload: { user, token, onboardingDone, preferences } });
+      dispatch({ type: 'RESTORE', payload: { user, token, preferences } });
     }
     bootstrap();
   }, []);
@@ -131,11 +124,6 @@ export function AuthProvider({ children }) {
     [state.user],
   );
 
-  const completeOnboarding = useCallback(async () => {
-    await storage.setOnboardingDone();
-    dispatch({ type: 'ONBOARDING_DONE' });
-  }, []);
-
   const updatePreferences = useCallback(
     async (changes) => {
       const preferences = { ...state.preferences, ...changes };
@@ -157,10 +145,9 @@ export function AuthProvider({ children }) {
       signOut,
       updateProfile,
       changePassword,
-      completeOnboarding,
       updatePreferences,
     }),
-    [state, signIn, signUp, signOut, updateProfile, changePassword, completeOnboarding, updatePreferences],
+    [state, signIn, signUp, signOut, updateProfile, changePassword, updatePreferences],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

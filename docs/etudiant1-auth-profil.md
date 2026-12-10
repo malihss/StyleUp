@@ -4,7 +4,7 @@
 
 | Écran | Fichier | Rôle |
 |---|---|---|
-| Welcome | `src/screens/Auth/WelcomeScreen.js` | Accueil au premier lancement (carrousel + « Commencer ») |
+| Welcome | `src/screens/Auth/WelcomeScreen.js` | Premier écran tant que l'utilisateur n'est pas connecté (carrousel, « Commencer » → inscription, « Se connecter » → connexion) |
 | Login | `src/screens/Auth/LoginScreen.js` | Connexion, option « Se souvenir de mon email » |
 | Register | `src/screens/Auth/RegisterScreen.js` | Inscription + acceptation des conditions |
 | Profile | `src/screens/Profile/ProfileScreen.js` | Infos utilisateur, préférences, déconnexion |
@@ -13,14 +13,13 @@
 ## Fonctionnement
 
 - **Gestion d'état** : `src/context/AuthContext.js` (Context API + `useReducer`). Hook `useAuth()` pour lire `user`, `isAuthenticated`, `preferences` et appeler `signIn`, `signUp`, `signOut`, `updateProfile`, `changePassword`.
-- **Protection des écrans** : `src/navigation/RootNavigator.js` ne déclare les écrans connectés que si `isAuthenticated` est vrai. À la déconnexion, ils disparaissent et l'utilisateur revient sur Login.
+- **Protection des écrans** : `src/navigation/RootNavigator.js` ne déclare les écrans connectés que si `isAuthenticated` est vrai. À la déconnexion, ils disparaissent et l'utilisateur revient sur Welcome.
 - **API REST** : `src/services/authService.js` (`/register`, `/login`, `/users/:id`). Le mot de passe n'est jamais conservé côté application.
 - **Stockage local (AsyncStorage)** : `src/utils/storage.js`
 
 | Clé | Contenu |
 |---|---|
 | `@styleup/session` | `{ token, user }` : session restaurée au redémarrage |
-| `@styleup/onboardingDone` | l'écran Welcome a déjà été vu |
 | `@styleup/preferences` | `{ rememberEmail, notifications }` |
 | `@styleup/lastEmail` | email pré-rempli sur Login |
 
@@ -34,7 +33,7 @@
 
 | # | Scénario | Résultat attendu | OK |
 |---|---|---|---|
-| 1 | Premier lancement → « Commencer » | Écran Login, Welcome n'apparaît plus ensuite | ✅ |
+| 1 | Lancement sans être connecté | Écran Welcome ; « Commencer » → Register, « Se connecter » → Login | ✅ |
 | 2 | Login avec champs vides | « L'email est obligatoire. » / « Le mot de passe est obligatoire. » | ✅ |
 | 3 | Login avec email mal formé | « Format d'email invalide » | ✅ |
 | 4 | Login avec mauvais mot de passe | « Email ou mot de passe incorrect. » | ✅ |
@@ -47,8 +46,8 @@
 | 11 | Changer le mot de passe avec un mauvais mot de passe actuel | « Le mot de passe actuel est incorrect. » | ✅ |
 | 12 | Changer le mot de passe correctement | Reconnexion possible avec le nouveau mot de passe | ✅ |
 | 13 | Relancer l'application | Toujours connecté (session restaurée) | ✅ |
-| 14 | Déconnexion | Retour Login, session effacée, email pré-rempli | ✅ |
-| 15 | Token invalide / expiré au démarrage | Retour automatique sur Login | ✅ |
+| 14 | Déconnexion | Retour sur Welcome, session effacée, email pré-rempli sur Login | ✅ |
+| 15 | Token invalide / expiré au démarrage | Retour automatique sur Welcome | ✅ |
 
 ## Tests automatisés
 
@@ -64,7 +63,7 @@ longueur et confirmation du mot de passe, téléphone, changement de mot de pass
 | Rôle dans le projet | Étudiant 1 : authentification, profil et stockage local |
 | Écrans / fonctionnalités réalisés | Welcome, Login, Register, Profile, EditProfile ; validation des formulaires ; gestion de session (connexion, déconnexion, session expirée) ; préférences ; écrans protégés ; thème bordeaux et composants communs (bouton, champ, erreur, logo, barre d'onglets) |
 | API REST utilisées | `POST /register`, `POST /login`, `GET /users/:id`, `PATCH /users/:id` (json-server-auth, token JWT) |
-| Stockage local | AsyncStorage : session, écran d'accueil vu, préférences, dernier email |
+| Stockage local | AsyncStorage : session, préférences, dernier email |
 | Commits / liens GitHub | https://github.com/malihss/StyleUp/commits/feature/auth-profile |
 | Tests effectués | 15 scénarios fonctionnels (tableau ci-dessus) + 10 tests unitaires (`npm test`) |
 | Difficultés rencontrées et solutions | 1) Expo Go n'atteignait pas l'API : l'adresse IP de l'ordinateur change selon le réseau → l'URL de l'API est déduite automatiquement de l'adresse d'Expo (`src/utils/config.js`). 2) Page bleue dans Expo Go : compte Expo CLI différent de celui d'Expo Go → se connecter avec le même compte (ou lancer Expo hors-ligne). 3) Données personnelles dans `db.json` → seule la base de départ `db.seed.json` est versionnée. 4) Token expiré → réponse 401 interceptée dans `api.js` et déconnexion automatique. |

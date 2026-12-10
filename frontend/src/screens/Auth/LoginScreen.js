@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
@@ -7,7 +7,7 @@ import AuthLayout from '../../components/AuthLayout';
 import Checkbox from '../../components/Checkbox';
 import FormError from '../../components/FormError';
 import { useAuth } from '../../context/AuthContext';
-import { colors, spacing } from '../../theme/theme';
+import { colors, fonts, spacing } from '../../theme/theme';
 import { getLastEmail } from '../../utils/storage';
 import { hasErrors, validateLogin } from '../../utils/validation';
 
@@ -45,7 +45,7 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <AuthLayout title="Connexion" subtitle="Ravi de vous revoir ! Connectez-vous pour continuer.">
+    <AuthLayout title="Connectons-nous !" subtitle="Ravi de vous revoir, vous nous avez manqué.">
       <FormError message={apiError} />
 
       <AppInput
@@ -85,12 +85,13 @@ export default function LoginScreen({ navigation }) {
 
       <AppButton title="Se connecter" onPress={onSubmit} loading={loading} style={styles.button} />
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Pas encore de compte ? </Text>
-        <Pressable onPress={() => navigation.navigate('Register')} hitSlop={8}>
-          <Text style={styles.link}>S'inscrire</Text>
-        </Pressable>
+      <View style={styles.divider}>
+        <View style={styles.line} />
+        <Text style={styles.dividerText}>Nouveau sur StyleUp ?</Text>
+        <View style={styles.line} />
       </View>
+
+      <AppButton title="Créer un compte" variant="outline" onPress={() => navigation.navigate('Register')} />
     </AuthLayout>
   );
 }
@@ -99,19 +100,20 @@ const styles = StyleSheet.create({
   button: {
     marginTop: spacing.sm,
   },
-  footer: {
+  divider: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: spacing.lg,
+    alignItems: 'center',
+    marginVertical: spacing.lg,
   },
-  footerText: {
+  line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    fontFamily: fonts.regular,
     color: colors.textMuted,
-    fontSize: 14,
-  },
-  link: {
-    color: colors.primary,
-    fontWeight: '700',
-    fontSize: 14,
-    textDecorationLine: 'underline',
+    fontSize: 12,
+    marginHorizontal: spacing.sm + 4,
   },
 });

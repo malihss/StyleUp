@@ -20,6 +20,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "backgroundColor": "#F8F4F3"
+    "backgroundColor": "#F8F4F3",
+    "plugins": [
+      "expo-font"
+    ]
   }
 }

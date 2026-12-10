@@ -7,7 +7,7 @@ import AuthLayout from '../../components/AuthLayout';
 import Checkbox from '../../components/Checkbox';
 import FormError from '../../components/FormError';
 import { useAuth } from '../../context/AuthContext';
-import { colors, spacing } from '../../theme/theme';
+import { colors, fonts, spacing } from '../../theme/theme';
 import { hasErrors, PASSWORD_MIN_LENGTH, validateRegister } from '../../utils/validation';
 
 const EMPTY_FORM = {
@@ -50,7 +50,7 @@ export default function RegisterScreen({ navigation }) {
   return (
     <AuthLayout
       title="Créer un compte"
-      subtitle="Rejoignez la communauté StyleUp en quelques secondes."
+      subtitle="Renseignez vos informations ci-dessous pour rejoindre la communauté StyleUp."
       onBack={() => navigation.goBack()}
     >
       <FormError message={apiError} />
@@ -116,7 +116,7 @@ export default function RegisterScreen({ navigation }) {
         error={errors.acceptTerms}
       />
 
-      <AppButton title="S'inscrire" onPress={onSubmit} loading={loading} />
+      <AppButton title="S'inscrire" onPress={onSubmit} loading={loading} style={styles.submit} />
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>Déjà un compte ? </Text>
@@ -136,19 +136,23 @@ const styles = StyleSheet.create({
   half: {
     flex: 1,
   },
+  submit: {
+    marginTop: spacing.xs,
+  },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
     marginTop: spacing.lg,
   },
   footerText: {
+    fontFamily: fonts.regular,
     color: colors.textMuted,
-    fontSize: 14,
+    fontSize: 13,
   },
   link: {
+    fontFamily: fonts.semibold,
     color: colors.primary,
-    fontWeight: '700',
-    fontSize: 14,
+    fontSize: 13,
     textDecorationLine: 'underline',
   },
 });

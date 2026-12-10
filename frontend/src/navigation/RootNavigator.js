@@ -6,7 +6,7 @@ import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
 import WelcomeScreen from '../screens/Auth/WelcomeScreen';
 import EditProfileScreen from '../screens/Profile/EditProfileScreen';
-import { colors } from '../theme/theme';
+import { colors, fonts } from '../theme/theme';
 import MainTabs from './MainTabs';
 
 const Stack = createNativeStackNavigator();
@@ -29,7 +29,8 @@ export default function RootNavigator() {
     <Stack.Navigator
       screenOptions={{
         headerTintColor: colors.primary,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: { fontFamily: fonts.titleMedium, fontSize: 18 },
+        headerBackButtonDisplayMode: 'minimal',
         headerStyle: { backgroundColor: colors.background },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },

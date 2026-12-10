@@ -1,21 +1,22 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import { colors, radius, shadow, spacing } from '../theme/theme';
+import { colors, fonts, radius, shadow, spacing } from '../theme/theme';
 
-// Barre d'onglets personnalisée (style de la maquette : barre brune arrondie,
-// l'onglet actif est entouré d'un cercle clair).
+// Barre d'onglets personnalisée (style de la maquette : barre bordeaux arrondie et flottante,
+// l'onglet actif est une pastille blanche avec son libellé).
 export default function TabBar({ state, descriptors, navigation }) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+    <View style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, spacing.sm + 4) }]}>
       <View style={styles.bar}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const focused = state.index === index;
           const iconName = options.tabBarIconName;
+          const label = options.title ?? route.name;
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -28,18 +29,17 @@ export default function TabBar({ state, descriptors, navigation }) {
             <Pressable
               key={route.key}
               onPress={onPress}
-              style={styles.item}
+              style={[styles.item, focused && styles.itemActive]}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              accessibilityLabel={options.title ?? route.name}
+              accessibilityLabel={label}
             >
-              <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-                <Ionicons
-                  name={focused ? iconName : `${iconName}-outline`}
-                  size={24}
-                  color={focused ? colors.primary : colors.white}
-                />
-              </View>
+              <Ionicons
+                name={focused ? iconName : `${iconName}-outline`}
+                size={21}
+                color={focused ? colors.primary : 'rgba(255,255,255,0.85)'}
+              />
+              {focused ? <Text style={styles.label} numberOfLines={1}>{label}</Text> : null}
             </Pressable>
           );
         })}
@@ -50,30 +50,37 @@ export default function TabBar({ state, descriptors, navigation }) {
 
 const styles = StyleSheet.create({
   wrapper: {
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
     paddingHorizontal: spacing.md,
     paddingTop: spacing.xs,
   },
   bar: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: colors.primary,
     borderRadius: radius.pill,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
+    padding: spacing.sm,
     ...shadow,
+    shadowOpacity: 0.25,
   },
   item: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  iconWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    height: 44,
+    minWidth: 44,
+    borderRadius: 22,
+    paddingHorizontal: spacing.sm + 2,
   },
-  iconWrapActive: {
+  itemActive: {
     backgroundColor: colors.white,
+    paddingHorizontal: spacing.md,
+  },
+  label: {
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    color: colors.primary,
+    marginLeft: 6,
   },
 });

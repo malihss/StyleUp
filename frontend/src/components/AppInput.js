@@ -2,12 +2,14 @@ import { forwardRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { colors, radius, spacing } from '../theme/theme';
+import { colors, fonts, radius, spacing } from '../theme/theme';
 
 // Champ de saisie avec libellé, icône, message d'erreur et bouton "afficher le mot de passe".
 const AppInput = forwardRef(function AppInput({ label, icon, error, secure = false, editable = true, style, ...inputProps }, ref) {
   const [hidden, setHidden] = useState(secure);
   const [focused, setFocused] = useState(false);
+
+  const iconColor = error ? colors.error : focused ? colors.primary : colors.textMuted;
 
   return (
     <View style={[styles.container, style]}>
@@ -20,11 +22,12 @@ const AppInput = forwardRef(function AppInput({ label, icon, error, secure = fal
           !editable && styles.fieldDisabled,
         ]}
       >
-        {icon ? <Ionicons name={icon} size={20} color={colors.textMuted} style={styles.icon} /> : null}
+        {icon ? <Ionicons name={icon} size={19} color={iconColor} style={styles.icon} /> : null}
         <TextInput
           ref={ref}
-          style={styles.input}
-          placeholderTextColor={colors.textMuted}
+          style={[styles.input, !editable && styles.inputDisabled]}
+          placeholderTextColor="#B9A8AA"
+          selectionColor={colors.primary}
           secureTextEntry={hidden}
           editable={editable}
           onFocus={() => setFocused(true)}
@@ -41,8 +44,14 @@ const AppInput = forwardRef(function AppInput({ label, icon, error, secure = fal
             <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textMuted} />
           </Pressable>
         ) : null}
+        {!editable ? <Ionicons name="lock-closed" size={15} color={colors.textMuted} /> : null}
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <View style={styles.errorRow}>
+          <Ionicons name="alert-circle" size={13} color={colors.error} />
+          <Text style={styles.error}>{error}</Text>
+        </View>
+      ) : null}
     </View>
   );
 });
@@ -54,42 +63,57 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fonts.medium,
+    fontSize: 13,
     color: colors.text,
     marginBottom: spacing.xs + 2,
+    marginLeft: 2,
   },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 50,
-    borderWidth: 1,
-    borderColor: colors.border,
+    minHeight: 52,
+    borderWidth: 1.5,
+    borderColor: colors.input,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.input,
     paddingHorizontal: spacing.md,
   },
   fieldFocused: {
     borderColor: colors.primary,
+    backgroundColor: colors.surface,
   },
   fieldError: {
     borderColor: colors.error,
+    backgroundColor: colors.surface,
   },
   fieldDisabled: {
     backgroundColor: colors.accentLight,
+    borderColor: colors.accentLight,
   },
   icon: {
-    marginRight: spacing.sm,
+    marginRight: spacing.sm + 2,
   },
   input: {
     flex: 1,
-    fontSize: 15,
+    fontFamily: fonts.regular,
+    fontSize: 14,
     color: colors.text,
     paddingVertical: spacing.sm + 4,
   },
+  inputDisabled: {
+    color: colors.textMuted,
+  },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: spacing.xs + 2,
+    marginLeft: 2,
+  },
   error: {
+    fontFamily: fonts.regular,
     color: colors.error,
     fontSize: 12,
-    marginTop: spacing.xs,
+    marginLeft: 4,
   },
 });

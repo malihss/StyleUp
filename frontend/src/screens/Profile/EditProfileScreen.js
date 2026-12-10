@@ -6,7 +6,7 @@ import AppInput from '../../components/AppInput';
 import Avatar from '../../components/Avatar';
 import FormError from '../../components/FormError';
 import { useAuth } from '../../context/AuthContext';
-import { colors, radius, shadow, spacing } from '../../theme/theme';
+import { colors, fonts, radius, shadow, spacing } from '../../theme/theme';
 import { hasErrors, validatePasswordChange, validateProfile } from '../../utils/validation';
 
 function notify(title, message) {
@@ -186,17 +186,15 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
+    borderRadius: radius.md + 4,
+    padding: spacing.md + 4,
     marginBottom: spacing.md,
     ...shadow,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    fontFamily: fonts.titleMedium,
+    fontSize: 17,
+    color: colors.text,
     marginBottom: spacing.md,
   },
 });

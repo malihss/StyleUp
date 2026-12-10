@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useAuth } from '../../context/AuthContext';
-import { colors, spacing } from '../../theme/theme';
+import { colors, fonts, spacing } from '../../theme/theme';
 
 // Écran temporaire : permet de tester la navigation en attendant les modules
 // des autres étudiants. À remplacer dans navigation/MainTabs.js par le vrai écran.
@@ -29,13 +29,14 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fonts.title,
+    fontSize: 24,
     color: colors.text,
     marginTop: spacing.md,
   },
   text: {
-    fontSize: 15,
+    fontFamily: fonts.regular,
+    fontSize: 14,
     color: colors.textMuted,
     marginTop: spacing.sm,
     textAlign: 'center',

@@ -1,13 +1,20 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { colors, radius, spacing } from '../theme/theme';
+import { buttonShadow, colors, fonts, radius, spacing } from '../theme/theme';
 
-// Bouton réutilisable. variant : 'primary' (plein), 'outline' (bordure) ou 'light' (blanc).
+// Bouton réutilisable.
+// variant : 'primary' (bordeaux plein), 'outline' (bordure), 'light' (blanc), 'glass' (mauve translucide).
+const TEXT_COLORS = {
+  primary: colors.white,
+  outline: colors.primary,
+  light: colors.primary,
+  glass: colors.white,
+};
+
 export default function AppButton({ title, onPress, variant = 'primary', icon, loading = false, disabled = false, style }) {
   const isDisabled = disabled || loading;
-  const variantStyle = styles[variant];
-  const textColor = variant === 'primary' ? colors.white : colors.primary;
+  const textColor = TEXT_COLORS[variant];
 
   return (
     <Pressable
@@ -17,7 +24,7 @@ export default function AppButton({ title, onPress, variant = 'primary', icon, l
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.base,
-        variantStyle,
+        styles[variant],
         pressed && styles.pressed,
         isDisabled && styles.disabled,
         style,
@@ -37,7 +44,7 @@ export default function AppButton({ title, onPress, variant = 'primary', icon, l
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
+    minHeight: 54,
     borderRadius: radius.pill,
     justifyContent: 'center',
     alignItems: 'center',
@@ -45,6 +52,7 @@ const styles = StyleSheet.create({
   },
   primary: {
     backgroundColor: colors.primary,
+    ...buttonShadow,
   },
   outline: {
     backgroundColor: 'transparent',
@@ -54,8 +62,14 @@ const styles = StyleSheet.create({
   light: {
     backgroundColor: colors.white,
   },
+  glass: {
+    backgroundColor: 'rgba(168,143,143,0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+  },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.9,
+    transform: [{ scale: 0.98 }],
   },
   disabled: {
     opacity: 0.6,
@@ -68,8 +82,8 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   text: {
+    fontFamily: fonts.semibold,
     fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
   },
 });

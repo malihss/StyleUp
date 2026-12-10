@@ -1,11 +1,13 @@
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import AppButton from '../../components/AppButton';
 import Avatar from '../../components/Avatar';
 import { useAuth } from '../../context/AuthContext';
-import { colors, radius, shadow, spacing } from '../../theme/theme';
+import { colors, fonts, radius, shadow, spacing } from '../../theme/theme';
 
 function formatMemberSince(isoDate) {
   if (!isoDate) return null;
@@ -14,11 +16,19 @@ function formatMemberSince(isoDate) {
   return date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 }
 
-function InfoRow({ icon, label, value }) {
+function IconBubble({ name, danger = false }) {
   return (
-    <View style={styles.infoRow}>
-      <Ionicons name={icon} size={20} color={colors.primary} />
-      <View style={styles.infoText}>
+    <View style={[styles.bubble, danger && styles.bubbleDanger]}>
+      <Ionicons name={name} size={18} color={danger ? colors.error : colors.primary} />
+    </View>
+  );
+}
+
+function InfoRow({ icon, label, value, last }) {
+  return (
+    <View style={[styles.row, !last && styles.rowDivider]}>
+      <IconBubble name={icon} />
+      <View style={styles.rowText}>
         <Text style={styles.infoLabel}>{label}</Text>
         <Text style={[styles.infoValue, !value && styles.infoEmpty]}>{value || 'Non renseigné'}</Text>
       </View>
@@ -26,27 +36,32 @@ function InfoRow({ icon, label, value }) {
   );
 }
 
-function MenuItem({ icon, label, onPress }) {
+function MenuItem({ icon, label, onPress, danger = false, last }) {
   return (
-    <Pressable style={({ pressed }) => [styles.menuItem, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button">
-      <Ionicons name={icon} size={22} color={colors.primary} />
-      <Text style={styles.menuLabel}>{label}</Text>
-      <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+    <Pressable
+      style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && styles.pressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+    >
+      <IconBubble name={icon} danger={danger} />
+      <Text style={[styles.menuLabel, danger && styles.menuLabelDanger]}>{label}</Text>
+      {!danger ? <Ionicons name="chevron-forward" size={18} color={colors.textMuted} /> : null}
     </Pressable>
   );
 }
 
-function PreferenceRow({ icon, label, value, onChange }) {
+function PreferenceRow({ icon, label, value, onChange, last }) {
   return (
-    <View style={styles.menuItem}>
-      <Ionicons name={icon} size={22} color={colors.primary} />
+    <View style={[styles.row, !last && styles.rowDivider]}>
+      <IconBubble name={icon} />
       <Text style={styles.menuLabel}>{label}</Text>
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: colors.accent, false: colors.border }}
-        thumbColor={value ? colors.primary : colors.white}
-        activeThumbColor={colors.primary}
+        trackColor={{ true: colors.primaryLight, false: colors.border }}
+        thumbColor={colors.white}
+        activeThumbColor={colors.white}
+        ios_backgroundColor={colors.border}
       />
     </View>
   );
@@ -55,6 +70,7 @@ function PreferenceRow({ icon, label, value, onChange }) {
 export default function ProfileScreen({ navigation }) {
   const { user, signOut, preferences, updatePreferences } = useAuth();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const memberSince = formatMemberSince(user?.createdAt);
 
   const confirmLogout = () => {
@@ -72,45 +88,60 @@ export default function ProfileScreen({ navigation }) {
   if (!user) return null;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      {isFocused ? <StatusBar style="light" /> : null}
+
+      <LinearGradient
+        colors={[colors.primaryDark, colors.primary]}
+        style={[styles.header, { paddingTop: insets.top + spacing.md }]}
+      >
         <Text style={styles.headerTitle}>Mon profil</Text>
-        <Avatar user={user} size={96} />
+        <Avatar user={user} size={92} />
         <Text style={styles.name}>
           {user.firstName} {user.lastName}
         </Text>
         <Text style={styles.email}>{user.email}</Text>
-        {memberSince ? <Text style={styles.memberSince}>Membre depuis {memberSince}</Text> : null}
-      </View>
+        {memberSince ? (
+          <View style={styles.badge}>
+            <Ionicons name="sparkles" size={12} color={colors.white} />
+            <Text style={styles.badgeText}>Membre depuis {memberSince}</Text>
+          </View>
+        ) : null}
+      </LinearGradient>
 
-      <View style={styles.card}>
+      <View style={styles.body}>
         <Text style={styles.sectionTitle}>Informations</Text>
-        <InfoRow icon="call-outline" label="Téléphone" value={user.phone} />
-        <InfoRow icon="location-outline" label="Adresse" value={user.address} />
-      </View>
+        <View style={styles.card}>
+          <InfoRow icon="call-outline" label="Téléphone" value={user.phone} />
+          <InfoRow icon="location-outline" label="Adresse" value={user.address} last />
+        </View>
 
-      <View style={styles.card}>
         <Text style={styles.sectionTitle}>Mon compte</Text>
-        <MenuItem icon="create-outline" label="Modifier le profil" onPress={() => navigation.navigate('EditProfile')} />
-      </View>
+        <View style={styles.card}>
+          <MenuItem icon="create-outline" label="Modifier le profil" onPress={() => navigation.navigate('EditProfile')} last />
+        </View>
 
-      <View style={styles.card}>
         <Text style={styles.sectionTitle}>Préférences</Text>
-        <PreferenceRow
-          icon="notifications-outline"
-          label="Notifications"
-          value={preferences.notifications}
-          onChange={(value) => updatePreferences({ notifications: value })}
-        />
-        <PreferenceRow
-          icon="mail-unread-outline"
-          label="Se souvenir de mon email"
-          value={preferences.rememberEmail}
-          onChange={(value) => updatePreferences({ rememberEmail: value })}
-        />
-      </View>
+        <View style={styles.card}>
+          <PreferenceRow
+            icon="notifications-outline"
+            label="Notifications"
+            value={preferences.notifications}
+            onChange={(value) => updatePreferences({ notifications: value })}
+          />
+          <PreferenceRow
+            icon="mail-unread-outline"
+            label="Se souvenir de mon email"
+            value={preferences.rememberEmail}
+            onChange={(value) => updatePreferences({ rememberEmail: value })}
+            last
+          />
+        </View>
 
-      <AppButton title="Se déconnecter" icon="log-out-outline" variant="outline" onPress={confirmLogout} style={styles.logout} />
+        <View style={[styles.card, styles.logoutCard]}>
+          <MenuItem icon="log-out-outline" label="Se déconnecter" onPress={confirmLogout} danger last />
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -124,90 +155,114 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   header: {
-    backgroundColor: colors.accent,
     alignItems: 'center',
-    paddingBottom: spacing.xl,
+    paddingBottom: spacing.xl + spacing.md,
     borderBottomLeftRadius: radius.lg + 8,
     borderBottomRightRadius: radius.lg + 8,
-    marginBottom: spacing.md,
   },
   headerTitle: {
+    fontFamily: fonts.titleMedium,
     color: colors.white,
     fontSize: 18,
-    fontWeight: '700',
-    marginBottom: spacing.md,
+    marginBottom: spacing.lg,
   },
   name: {
+    fontFamily: fonts.title,
     color: colors.white,
-    fontSize: 22,
-    fontWeight: '700',
-    marginTop: spacing.sm + 4,
+    fontSize: 24,
+    marginTop: spacing.md,
   },
   email: {
-    color: colors.accentLight,
-    fontSize: 14,
+    fontFamily: fonts.regular,
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 13,
     marginTop: 2,
   },
-  memberSince: {
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 5,
+    marginTop: spacing.sm + 4,
+  },
+  badgeText: {
+    fontFamily: fonts.medium,
     color: colors.white,
-    fontSize: 12,
+    fontSize: 11,
+    marginLeft: 6,
+  },
+  body: {
+    paddingHorizontal: spacing.md,
     marginTop: spacing.sm,
-    opacity: 0.85,
+  },
+  sectionTitle: {
+    fontFamily: fonts.titleMedium,
+    fontSize: 16,
+    color: colors.text,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+    marginLeft: spacing.xs,
   },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    marginHorizontal: spacing.md,
-    marginBottom: spacing.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
     ...shadow,
   },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginVertical: spacing.sm,
+  logoutCard: {
+    marginTop: spacing.lg,
   },
-  infoRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 6,
   },
-  infoText: {
+  rowDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  bubble: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.accentLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bubbleDanger: {
+    backgroundColor: colors.errorLight,
+  },
+  rowText: {
     marginLeft: spacing.md,
     flex: 1,
   },
   infoLabel: {
-    fontSize: 12,
+    fontFamily: fonts.regular,
+    fontSize: 11,
     color: colors.textMuted,
   },
   infoValue: {
-    fontSize: 15,
+    fontFamily: fonts.medium,
+    fontSize: 14,
     color: colors.text,
   },
   infoEmpty: {
+    fontFamily: fonts.regular,
     color: colors.textMuted,
-    fontStyle: 'italic',
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm + 4,
   },
   menuLabel: {
     flex: 1,
     marginLeft: spacing.md,
-    fontSize: 15,
+    fontFamily: fonts.medium,
+    fontSize: 14,
     color: colors.text,
+  },
+  menuLabelDanger: {
+    color: colors.error,
   },
   pressed: {
     opacity: 0.6,
-  },
-  logout: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.sm,
   },
 });

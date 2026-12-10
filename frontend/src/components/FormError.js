@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { colors, radius, spacing } from '../theme/theme';
+import { colors, fonts, radius, spacing } from '../theme/theme';
 
 // Bandeau d'erreur général (erreur API, identifiants incorrects, problème réseau...).
 export default function FormError({ message }) {
@@ -19,14 +19,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.errorLight,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.error,
     borderRadius: radius.sm,
     padding: spacing.sm + 4,
     marginBottom: spacing.md,
   },
   text: {
     flex: 1,
+    fontFamily: fonts.medium,
     color: colors.error,
     marginLeft: spacing.sm,
-    fontSize: 14,
+    fontSize: 13,
   },
 });

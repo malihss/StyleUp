@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.DS_Store
+*.log
+.env
+.env.local
+
+# Base de données locale (données de test de chacun) : on versionne db.seed.json
+backend/db.json
+.claude/

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
 import Avatar from '../../components/Avatar';
 import FormError from '../../components/FormError';
+import PhotoSourceSheet from '../../components/PhotoSourceSheet';
 import { useAuth } from '../../context/AuthContext';
+import { pickAvatar } from '../../services/imageService';
 import { colors, fonts, radius, shadow, spacing } from '../../theme/theme';
 import { hasErrors, validatePasswordChange, validateProfile } from '../../utils/validation';
 
@@ -32,6 +34,11 @@ export default function EditProfileScreen({ navigation }) {
   const [apiError, setApiError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // --- Photo de profil ---
+  const [sheetVisible, setSheetVisible] = useState(false);
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+
   // --- Mot de passe ---
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [passwordErrors, setPasswordErrors] = useState({});
@@ -48,6 +55,28 @@ export default function EditProfileScreen({ navigation }) {
     setPasswordErrors((current) => ({ ...current, [field]: undefined }));
   };
 
+  const onPhotoSource = async (source) => {
+    setSheetVisible(false);
+    setPhotoError('');
+    if (source === 'remove') {
+      setForm((current) => ({ ...current, avatar: '' }));
+      return;
+    }
+    setPhotoLoading(true);
+    try {
+      const avatar = await pickAvatar(source);
+      if (avatar) {
+        setForm((current) => ({ ...current, avatar }));
+      }
+    } catch (error) {
+      setPhotoError(error.message || "Impossible de charger la photo. Réessayez.");
+    } finally {
+      setPhotoLoading(false);
+    }
+  };
+
+  const photoChanged = form.avatar !== (user.avatar ?? '');
+
   const onSave = async () => {
     const formErrors = validateProfile(form);
     setErrors(formErrors);
@@ -61,7 +90,7 @@ export default function EditProfileScreen({ navigation }) {
         lastName: form.lastName.trim(),
         phone: form.phone.trim(),
         address: form.address.trim(),
-        avatar: form.avatar.trim(),
+        avatar: form.avatar,
       });
       notify('Profil mis à jour', 'Vos informations ont bien été enregistrées.');
       navigation.goBack();
@@ -95,8 +124,27 @@ export default function EditProfileScreen({ navigation }) {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.avatar}>
-          <Avatar user={{ ...user, ...form }} size={88} />
+          <Pressable
+            onPress={() => setSheetVisible(true)}
+            disabled={photoLoading}
+            accessibilityRole="button"
+            accessibilityLabel="Changer la photo de profil"
+          >
+            <Avatar user={{ ...user, ...form }} size={104} showBadge loading={photoLoading} />
+          </Pressable>
+          <Pressable onPress={() => setSheetVisible(true)} disabled={photoLoading} hitSlop={8}>
+            <Text style={styles.photoLink}>{form.avatar ? 'Changer la photo' : 'Ajouter une photo'}</Text>
+          </Pressable>
+          {photoChanged ? <Text style={styles.photoHint}>N'oubliez pas d'enregistrer pour appliquer la photo.</Text> : null}
+          {photoError ? <View style={styles.photoError}><FormError message={photoError} /></View> : null}
         </View>
+
+        <PhotoSourceSheet
+          visible={sheetVisible}
+          onClose={() => setSheetVisible(false)}
+          onSelect={onPhotoSource}
+          canRemove={Boolean(form.avatar)}
+        />
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Informations personnelles</Text>
@@ -119,15 +167,6 @@ export default function EditProfileScreen({ navigation }) {
             placeholder="Ville, quartier..."
             value={form.address}
             onChangeText={setField('address')}
-          />
-          <AppInput
-            label="Photo de profil (URL, optionnel)"
-            icon="image-outline"
-            placeholder="https://..."
-            value={form.avatar}
-            onChangeText={setField('avatar')}
-            autoCapitalize="none"
-            keyboardType="url"
           />
           <AppButton title="Enregistrer" icon="checkmark" onPress={onSave} loading={saving} />
         </View>
@@ -183,6 +222,22 @@ const styles = StyleSheet.create({
   avatar: {
     alignItems: 'center',
     marginVertical: spacing.md,
+  },
+  photoLink: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    color: colors.primary,
+    marginTop: spacing.sm + 4,
+  },
+  photoHint: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
+  },
+  photoError: {
+    alignSelf: 'stretch',
+    marginTop: spacing.sm,
   },
   card: {
     backgroundColor: colors.surface,

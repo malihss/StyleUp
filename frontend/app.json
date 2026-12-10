@@ -22,7 +22,14 @@
     },
     "backgroundColor": "#F8F4F3",
     "plugins": [
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "StyleUp accède à vos photos pour choisir votre photo de profil.",
+          "cameraPermission": "StyleUp utilise l’appareil photo pour prendre votre photo de profil."
+        }
+      ]
     ]
   }
 }

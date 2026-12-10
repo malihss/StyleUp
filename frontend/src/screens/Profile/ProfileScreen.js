@@ -96,7 +96,13 @@ export default function ProfileScreen({ navigation }) {
         style={[styles.header, { paddingTop: insets.top + spacing.md }]}
       >
         <Text style={styles.headerTitle}>Mon profil</Text>
-        <Avatar user={user} size={92} />
+        <Pressable
+          onPress={() => navigation.navigate('EditProfile')}
+          accessibilityRole="button"
+          accessibilityLabel="Modifier la photo de profil"
+        >
+          <Avatar user={user} size={92} showBadge />
+        </Pressable>
         <Text style={styles.name}>
           {user.firstName} {user.lastName}
         </Text>

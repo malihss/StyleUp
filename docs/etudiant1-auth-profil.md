@@ -50,13 +50,21 @@
 | 14 | Déconnexion | Retour Login, session effacée, email pré-rempli | ✅ |
 | 15 | Token invalide / expiré au démarrage | Retour automatique sur Login | ✅ |
 
-## Commits suggérés (branche `feature/auth-profile`)
+## Tests automatisés
 
-1. `chore: initialisation du projet Expo et de l'API json-server`
-2. `feat(theme): palette et composants communs (bouton, champ, erreur)`
-3. `feat(auth): client API REST et service d'authentification`
-4. `feat(auth): stockage local AsyncStorage et AuthContext`
-5. `feat(auth): écrans Welcome, Login et Register avec validation`
-6. `feat(nav): navigation protégée et barre d'onglets`
-7. `feat(profile): écrans Profil et Modification du profil`
-8. `docs: README et fiche étudiant 1`
+`cd frontend && npm test` lance 10 tests unitaires sur la validation des formulaires
+(`frontend/__tests__/validation.test.mjs`) : champs obligatoires, formats d'email invalides,
+longueur et confirmation du mot de passe, téléphone, changement de mot de passe.
+
+## Fiche individuelle de suivi
+
+| Rubrique | Contenu |
+|---|---|
+| Nom et prénom | ............................................ |
+| Rôle dans le projet | Étudiant 1 : authentification, profil et stockage local |
+| Écrans / fonctionnalités réalisés | Welcome, Login, Register, Profile, EditProfile ; validation des formulaires ; gestion de session (connexion, déconnexion, session expirée) ; préférences ; écrans protégés ; thème bordeaux et composants communs (bouton, champ, erreur, logo, barre d'onglets) |
+| API REST utilisées | `POST /register`, `POST /login`, `GET /users/:id`, `PATCH /users/:id` (json-server-auth, token JWT) |
+| Stockage local | AsyncStorage : session, écran d'accueil vu, préférences, dernier email |
+| Commits / liens GitHub | https://github.com/malihss/StyleUp/commits/feature/auth-profile |
+| Tests effectués | 15 scénarios fonctionnels (tableau ci-dessus) + 10 tests unitaires (`npm test`) |
+| Difficultés rencontrées et solutions | 1) Expo Go n'atteignait pas l'API : l'adresse IP de l'ordinateur change selon le réseau → l'URL de l'API est déduite automatiquement de l'adresse d'Expo (`src/utils/config.js`). 2) Page bleue dans Expo Go : compte Expo CLI différent de celui d'Expo Go → se connecter avec le même compte (ou lancer Expo hors-ligne). 3) Données personnelles dans `db.json` → seule la base de départ `db.seed.json` est versionnée. 4) Token expiré → réponse 401 interceptée dans `api.js` et déconnexion automatique. |

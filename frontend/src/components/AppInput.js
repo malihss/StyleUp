@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radius, spacing } from '../theme/theme';
 
 // Champ de saisie avec libellé, icône, message d'erreur et bouton "afficher le mot de passe".
-const AppInput = forwardRef(function AppInput({ label, icon, error, secure = false, editable = true, style, ...inputProps }, ref) {
+const AppInput = forwardRef(function AppInput({ label, icon, error, secure = false, editable = true, style, inputStyle, ...inputProps }, ref) {
   const [hidden, setHidden] = useState(secure);
   const [focused, setFocused] = useState(false);
 
@@ -25,7 +25,7 @@ const AppInput = forwardRef(function AppInput({ label, icon, error, secure = fal
         {icon ? <Ionicons name={icon} size={19} color={iconColor} style={styles.icon} /> : null}
         <TextInput
           ref={ref}
-          style={[styles.input, !editable && styles.inputDisabled]}
+          style={[styles.input, !editable && styles.inputDisabled, inputStyle]}
           placeholderTextColor="#B9A8AA"
           selectionColor={colors.primary}
           secureTextEntry={hidden}

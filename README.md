@@ -7,31 +7,35 @@ devmobile/
 ├── backend/            API REST de démo (json-server + json-server-auth, JWT)
 │   ├── db.seed.json    données initiales (users, products, favorites, outfits, orders, conversations, messages)
 │   │                   copiées dans db.json (non versionné) au premier `npm start` ; `npm run reset-db` pour repartir de zéro
-│   └── routes.json     protection des routes (/users : seul le propriétaire peut lire/modifier)
+│   └── routes.json     protection des routes (/users : propriétaire seul ; /products : lecture connectés, écriture propriétaire)
 └── frontend/           application Expo
     ├── App.js
     ├── assets/images/
     └── src/
-        ├── components/     composants communs (AppButton, AppInput, FormError, Checkbox, Avatar, AuthLayout, TabBar)
+        ├── components/     composants communs (AppButton, AppInput, FormError, Checkbox, Avatar, AuthLayout, TabBar,
+        │                   ProductCard, SearchBar, FilterSheet, ChipSelect, EmptyState)
         ├── context/        AuthContext (état global de connexion)
+        ├── hooks/          useProductList (chargement des annonces)
         ├── navigation/     RootNavigator (protection des écrans) + MainTabs (onglets)
-        ├── screens/        Auth/, Profile/, Placeholder/ (+ Products/, Outfits/, Cart/, Orders/, Messages/ à venir)
-        ├── services/       api.js (client REST commun) + authService.js
+        ├── screens/        Auth/, Profile/, Home/, Products/ (catalogue), Placeholder/ (+ Outfits/, Cart/, Orders/, Messages/ à venir)
+        ├── services/       api.js (client REST commun) + authService.js + productService.js + productImageService.js
         ├── theme/          couleurs, espacements, ombres
-        └── utils/          config (URL API), storage (AsyncStorage), validation
+        └── utils/          config (URL API), storage (AsyncStorage), validation, productOptions/Filters/Validation, format, confirm
 ```
 
 ## Lancer le projet
 
+Prérequis : Node.js 20 ou plus récent, et l'application **Expo Go** sur le téléphone (ou un émulateur Android / iOS).
+
 Deux terminaux :
 
 ```bash
-# 1. API REST (port 3000)
+# Terminal 1 – API REST (port 3000)
 cd backend
 npm install
 npm start
 
-# 2. Application
+# Terminal 2 – Application
 cd frontend
 npm install
 npx expo start
@@ -44,7 +48,30 @@ L'adresse de l'API est déduite automatiquement de l'IP de l'ordinateur ; pour l
 EXPO_PUBLIC_API_URL=http://192.168.1.20:3000
 ```
 
-Compte de démonstration : `demo@styleup.com` / `demo1234`.
+Sur Windows, autoriser Node.js dans le pare-feu (réseau privé) si le téléphone n'atteint pas l'API.
+Version web pour un test rapide : `npx expo start --web` (l'API doit tourner sur la même machine).
+
+**Comptes de démonstration** (mot de passe `demo1234`) :
+
+| Email | Annonces |
+|---|---|
+| `demo@styleup.com` | 3 |
+| `sara@styleup.com` | 5 |
+
+Se connecter avec l'un puis l'autre permet de vérifier qu'on ne peut modifier que ses propres annonces.
+
+Remarque : `backend/db.json` est créé au premier `npm start` à partir de `db.seed.json`. Si vous aviez déjà un `db.json`
+d'une version précédente, lancez `npm run reset-db` (dans `backend/`) pour charger les annonces de démonstration.
+
+Tests unitaires : `cd frontend && npm test`.
+
+## Fonctionnalités
+
+- **Authentification et profil** (Étudiant 1) : Welcome, Login, Register, Profile, EditProfile, session conservée (AsyncStorage).
+- **Catalogue** (Étudiant 2) : accueil (bienvenue, recherche, catégories, nouveautés), catalogue en grille de 2 colonnes,
+  recherche par nom, filtres (catégorie, taille, couleur, prix), détail d'un vêtement avec infos du vendeur,
+  publication avec photo de la galerie, modification et suppression de ses annonces (Profil → « Mes annonces »).
+  Détails : `docs/etudiant2-catalogue.md`.
 
 ## API REST (contrat commun)
 
@@ -54,6 +81,9 @@ Compte de démonstration : `demo@styleup.com` / `demo1234`.
 | POST | `/login` | non | `{ email, password }` → `{ accessToken, user }` |
 | GET | `/users/:id` | Bearer | profil de l'utilisateur connecté |
 | PATCH | `/users/:id` | Bearer | mise à jour du profil (le mot de passe est haché par le serveur) |
+| GET | `/products` , `/products?userId=:id` , `/products/:id` | Bearer | catalogue, annonces d'un utilisateur, détail |
+| POST | `/products` | Bearer | publier une annonce (`userId` = utilisateur connecté) |
+| PATCH / DELETE | `/products/:id` | Bearer | modifier / supprimer : **uniquement le propriétaire** (403 sinon) |
 
 Le token JWT expire au bout d'1 h : l'application déconnecte alors automatiquement l'utilisateur (réponse 401).
 

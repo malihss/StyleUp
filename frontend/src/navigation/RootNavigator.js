@@ -6,6 +6,10 @@ import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
 import WelcomeScreen from '../screens/Auth/WelcomeScreen';
 import EditProfileScreen from '../screens/Profile/EditProfileScreen';
+import CatalogScreen from '../screens/Products/CatalogScreen';
+import MyListingsScreen from '../screens/Products/MyListingsScreen';
+import ProductDetailsScreen from '../screens/Products/ProductDetailsScreen';
+import ProductFormScreen from '../screens/Products/ProductFormScreen';
 import { colors, fonts } from '../theme/theme';
 import MainTabs from './MainTabs';
 
@@ -40,6 +44,11 @@ export default function RootNavigator() {
         <Stack.Group>
           <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
           <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Modifier le profil' }} />
+          {/* Étudiant 2 : catalogue, détails, publication / modification, mes annonces */}
+          <Stack.Screen name="Catalog" component={CatalogScreen} options={{ title: 'Catalogue' }} />
+          <Stack.Screen name="ProductDetails" component={ProductDetailsScreen} options={{ title: 'Détails' }} />
+          <Stack.Screen name="ProductForm" component={ProductFormScreen} options={{ title: 'Nouvelle annonce' }} />
+          <Stack.Screen name="MyListings" component={MyListingsScreen} options={{ title: 'Mes annonces' }} />
           {/* Les autres étudiants ajoutent ici leurs écrans de détail (ProductDetails, Checkout, Chat...). */}
         </Stack.Group>
       ) : (

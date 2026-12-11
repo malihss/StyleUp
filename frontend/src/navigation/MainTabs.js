@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import TabBar from '../components/TabBar';
+import HomeScreen from '../screens/Home/HomeScreen';
 import PlaceholderScreen from '../screens/Placeholder/PlaceholderScreen';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 
@@ -14,9 +15,8 @@ export default function MainTabs() {
     <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
       <Tab.Screen
         name="Home"
-        component={PlaceholderScreen}
+        component={HomeScreen}
         options={{ title: 'Accueil', tabBarIconName: 'home' }}
-        initialParams={{ icon: 'home-outline', title: 'Accueil', owner: 'Étudiant 2' }}
       />
       <Tab.Screen
         name="Cart"

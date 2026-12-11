@@ -124,7 +124,8 @@ export default function ProfileScreen({ navigation }) {
 
         <Text style={styles.sectionTitle}>Mon compte</Text>
         <View style={styles.card}>
-          <MenuItem icon="create-outline" label="Modifier le profil" onPress={() => navigation.navigate('EditProfile')} last />
+          <MenuItem icon="create-outline" label="Modifier le profil" onPress={() => navigation.navigate('EditProfile')} />
+          <MenuItem icon="pricetags-outline" label="Mes annonces" onPress={() => navigation.navigate('MyListings')} last />
         </View>
 
         <Text style={styles.sectionTitle}>Préférences</Text>

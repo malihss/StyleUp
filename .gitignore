@@ -1,4 +1,14 @@
 node_modules/
 .expo/
-.env
+dist/
+web-build/
+.DS_Store
 *.log
+.env
+.env.local
+
+# Base de données locale (données de test de chacun) : on versionne db.seed.json
+backend/db.json
+backend/.channel3-cache.json
+backend/.image-cache/
+.claude/

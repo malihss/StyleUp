@@ -1,0 +1,52 @@
+// Serveur de l'API REST StyleUp : json-server + json-server-auth (JWT),
+// avec une protection supplémentaire sur les modifications.
+//
+// Pourquoi ce fichier ? json-server-auth a une faille : pour un PUT (remplacement complet),
+// il vérifie seulement le `userId` envoyé dans la requête, pas le vrai propriétaire.
+// N'importe quel utilisateur connecté pouvait donc écraser (et voler) l'annonce ou le compte
+// d'un autre en envoyant son propre userId. Avec PATCH, un vendeur pouvait aussi « donner »
+// son annonce à quelqu'un d'autre en changeant le userId.
+//
+// Correctif : avant les contrôles de json-server-auth, on remplace le `userId` de la requête
+// par celui du vrai propriétaire. Seul le propriétaire passe alors le contrôle, et le
+// propriétaire d'une ressource ne peut plus être changé.
+
+const jsonServer = require('json-server');
+const auth = require('json-server-auth');
+
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
+
+const app = jsonServer.create();
+const router = jsonServer.router('db.json');
+app.db = router.db; // obligatoire pour json-server-auth
+
+// Ressources protégées -> comment trouver le propriétaire d'un élément.
+const OWNER_OF = {
+  users: (entity) => entity.id,
+  products: (entity) => entity.userId,
+};
+
+function lockOwner(req, res, next) {
+  const match = req.path.match(/^\/(?:[0-6]{3}\/)?(\w+)\/([^/]+)$/);
+  if ((req.method === 'PUT' || req.method === 'PATCH') && match && OWNER_OF[match[1]] && req.body) {
+    const [, resource, rawId] = match;
+    const id = Number.isNaN(Number(rawId)) ? rawId : Number(rawId);
+    const entity = router.db.get(resource).find({ id }).value();
+    if (entity) {
+      req.body.userId = OWNER_OF[resource](entity);
+    }
+  }
+  next();
+}
+
+app.use(jsonServer.defaults()); // logs, CORS
+app.use(jsonServer.bodyParser);
+app.use(lockOwner);
+app.use(jsonServer.rewriter(require('./routes.json'))); // /users -> /600/users, /products -> /640/products
+app.use(auth);
+app.use(router);
+
+app.listen(PORT, HOST, () => {
+  console.log(`API StyleUp : http://${HOST}:${PORT}`);
+});

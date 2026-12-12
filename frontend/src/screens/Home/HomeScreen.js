@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import EmptyState from '../../components/EmptyState';
 import FormError from '../../components/FormError';
+import CategoryIcon from '../../components/CategoryIcon';
 import ProductCard from '../../components/ProductCard';
 import SearchBar from '../../components/SearchBar';
 import AppButton from '../../components/AppButton';
@@ -109,7 +110,7 @@ export default function HomeScreen({ navigation }) {
               accessibilityLabel={`Catégorie ${category.key}`}
             >
               <View style={styles.categoryBubble}>
-                <Ionicons name={category.icon} size={24} color={colors.primary} />
+                <CategoryIcon category={category.key} />
               </View>
               <Text style={styles.categoryLabel} numberOfLines={2}>
                 {category.key}

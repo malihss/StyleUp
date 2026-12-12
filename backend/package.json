@@ -4,7 +4,7 @@
   "description": "API REST de démo StyleUp (json-server + json-server-auth)",
   "scripts": {
     "prestart": "node -e \"require('fs').existsSync('db.json')||require('fs').copyFileSync('db.seed.json','db.json')\"",
-    "start": "json-server-auth db.json -r routes.json --port 3000 --host 0.0.0.0",
+    "start": "node server.js",
     "reset-db": "node -e \"require('fs').copyFileSync('db.seed.json','db.json')\""
   },
   "keywords": [],

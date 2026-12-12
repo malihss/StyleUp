@@ -1,14 +1,14 @@
 // Listes de choix communes au catalogue : formulaire de publication, filtres et cartes produits.
 // Si une liste change, tous les écrans sont mis à jour automatiquement.
 
-// icon = nom d'icône Ionicons (affichée dans les catégories de l'accueil).
+// L'icône de chaque catégorie est dessinée par components/CategoryIcon.js.
 export const CATEGORIES = [
-  { key: 'Robes', icon: 'woman-outline' },
-  { key: 'Hauts', icon: 'shirt-outline' },
-  { key: 'Pantalons', icon: 'resize-outline' },
-  { key: 'Jupes', icon: 'flower-outline' },
-  { key: 'Vestes et manteaux', icon: 'snow-outline' },
-  { key: 'Accessoires', icon: 'bag-handle-outline' },
+  { key: 'Robes' },
+  { key: 'Hauts' },
+  { key: 'Pantalons' },
+  { key: 'Jupes' },
+  { key: 'Vestes et manteaux' },
+  { key: 'Accessoires' },
 ];
 export const CATEGORY_NAMES = CATEGORIES.map((category) => category.key);
 

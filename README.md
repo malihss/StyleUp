@@ -85,6 +85,8 @@ Tests unitaires : `cd frontend && npm test`.
 | POST | `/products` | Bearer | publier une annonce (`userId` = utilisateur connecté) |
 | PATCH / DELETE | `/products/:id` | Bearer | modifier / supprimer : **uniquement le propriétaire** (403 sinon) |
 
+Le serveur (`backend/server.js`) ajoute une protection à json-server-auth : on ne peut modifier (PUT/PATCH) que ses propres annonces et son propre compte, et le propriétaire d'une ressource ne peut pas être changé.
+
 Le token JWT expire au bout d'1 h : l'application déconnecte alors automatiquement l'utilisateur (réponse 401).
 
 Les autres modules ajoutent leurs collections et données de test dans `backend/db.seed.json` et utilisent `request()` de `src/services/api.js`, qui ajoute le token, gère le délai d'attente et traduit les erreurs.

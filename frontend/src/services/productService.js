@@ -1,5 +1,6 @@
 import { ApiError, request } from './api';
 import { sortByNewest } from '../utils/productFilters';
+import { getExternalProduct, getExternalProducts, isExternalId } from './externalCatalogService';
 
 // Endpoints REST du catalogue (collection `products` de json-server, voir backend/db.seed.json).
 // Aucun endpoint spécifique n'est ajouté : ce sont les routes standard de json-server.
@@ -32,9 +33,13 @@ async function call(path, options) {
   }
 }
 
+// Annonces des utilisateurs (json-server) + articles de la Boutique UK (API DummyJSON).
+// Si la boutique externe ne répond pas, on affiche quand même les annonces des utilisateurs.
 export async function getProducts() {
-  const products = await call('/products');
-  return sortByNewest(products ?? []);
+  const [local, external] = await Promise.allSettled([call('/products'), getExternalProducts()]);
+  if (local.status === 'rejected') throw local.reason;
+  const externalProducts = external.status === 'fulfilled' ? external.value : [];
+  return [...sortByNewest(local.value ?? []), ...externalProducts];
 }
 
 export async function getMyProducts(userId) {
@@ -42,7 +47,8 @@ export async function getMyProducts(userId) {
   return sortByNewest(products ?? []);
 }
 
-export const getProduct = (id) => call(`/products/${encodeURIComponent(id)}`);
+export const getProduct = (id) =>
+  isExternalId(id) ? getExternalProduct(id) : call(`/products/${encodeURIComponent(id)}`);
 
 // `fields` : { title, description, price (nombre), category, size, color, condition, image }
 export function createProduct(fields, user) {

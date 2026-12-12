@@ -27,9 +27,17 @@ export default function ProductCard({ product, width, onPress, isOwn = false }) 
             <Text style={styles.ownBadgeText}>Mon annonce</Text>
           </View>
         ) : null}
+        {product.external ? (
+          <View style={[styles.ownBadge, styles.ukBadge]}>
+            <Text style={[styles.ownBadgeText, styles.ukBadgeText]}>Boutique UK</Text>
+          </View>
+        ) : null}
       </View>
       <View style={styles.info}>
-        <Text style={styles.price}>{formatPrice(product.price)}</Text>
+        <Text style={styles.price}>
+          {formatPrice(product.price)}
+          {product.priceGBP ? <Text style={styles.priceGBP}>  · £{product.priceGBP.toFixed(2)}</Text> : null}
+        </Text>
         <Text style={styles.title} numberOfLines={1}>
           {product.title}
         </Text>
@@ -63,6 +71,17 @@ const styles = StyleSheet.create({
   noImage: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  ukBadge: {
+    backgroundColor: colors.white,
+  },
+  ukBadgeText: {
+    color: colors.primary,
+  },
+  priceGBP: {
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    color: colors.textMuted,
   },
   ownBadge: {
     position: 'absolute',

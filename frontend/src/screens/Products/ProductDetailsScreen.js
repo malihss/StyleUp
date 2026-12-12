@@ -111,7 +111,14 @@ export default function ProductDetailsScreen({ navigation, route }) {
           <Text style={styles.title}>{product.title}</Text>
         </View>
         <Text style={styles.price}>{formatPrice(product.price)}</Text>
-        <Text style={styles.published}>Publié le {formatDate(product.createdAt)}</Text>
+        {product.external ? (
+          <Text style={styles.published}>
+            Boutique UK · prix d'origine £{product.priceGBP.toFixed(2)}
+            {product.brand ? ` · ${product.brand}` : ''}
+          </Text>
+        ) : (
+          <Text style={styles.published}>Publié le {formatDate(product.createdAt)}</Text>
+        )}
 
         <Text style={styles.sectionTitle}>Description</Text>
         <Text style={styles.description}>{product.description}</Text>

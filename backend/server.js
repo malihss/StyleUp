@@ -13,6 +13,9 @@
 
 const jsonServer = require('json-server');
 const auth = require('json-server-auth');
+const jwt = require('jsonwebtoken');
+const { JWT_SECRET_KEY } = require('json-server-auth/dist/constants');
+const { getUkProduct, getUkProducts } = require('./channel3');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -40,7 +43,28 @@ function lockOwner(req, res, next) {
   next();
 }
 
+// Boutique UK (Channel3) : réservée aux utilisateurs connectés, pour protéger les crédits.
+function requireUser(req, res, next) {
+  const token = (req.headers.authorization || '').replace(/^Bearer /, '');
+  try {
+    jwt.verify(token, JWT_SECRET_KEY);
+    next();
+  } catch {
+    res.status(401).jsonp('Connexion requise');
+  }
+}
+
+async function sendShop(res, loader) {
+  try {
+    res.json(await loader());
+  } catch (error) {
+    res.status(error.status || 502).jsonp(error.message);
+  }
+}
+
 app.use(jsonServer.defaults()); // logs, CORS
+app.get('/shop/products', requireUser, (req, res) => sendShop(res, getUkProducts));
+app.get('/shop/products/:id', requireUser, (req, res) => sendShop(res, () => getUkProduct(req.params.id)));
 app.use(jsonServer.bodyParser);
 app.use(lockOwner);
 app.use(jsonServer.rewriter(require('./routes.json'))); // /users -> /600/users, /products -> /640/products

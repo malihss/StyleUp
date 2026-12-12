@@ -1,18 +1,39 @@
-# API externe : Boutique UK (DummyJSON)
+# API externe : Boutique UK (Channel3)
 
 En plus des annonces publiées par les utilisateurs (API json-server), le catalogue affiche de vrais
-articles de mode fournis par l'API REST publique **DummyJSON** (https://dummyjson.com), gratuite et sans clé.
+articles de boutiques britanniques (Boden, Filippa K, Farfetch…) fournis par l'API REST **Channel3**
+(https://trychannel3.com), avec les prix en livres sterling (`country: GB`, `currency: GBP`).
 
-| Méthode | Route | Utilisation |
+## Architecture
+
+L'application ne contacte jamais Channel3 directement : la clé API reste secrète sur le serveur.
+
+```
+App  --GET /shop/products-->  notre API (backend/server.js + backend/channel3.js)  --POST /v1/search-->  Channel3
+```
+
+| Route (notre API) | Auth | Rôle |
 |---|---|---|
-| GET | `https://dummyjson.com/products/category/:categorie` | liste des articles (robes, hauts, chemises, chaussures, sacs, bijoux, lunettes) |
-| GET | `https://dummyjson.com/products/:id` | détail d'un article |
+| GET `/shop/products` | Bearer (utilisateur connecté) | articles de la Boutique UK (20 par catégorie) |
+| GET `/shop/products/:id` | Bearer | détail d'un article |
 
-- Code : `frontend/src/services/externalCatalogService.js`, fusion dans `getProducts()` / `getProduct()` (`productService.js`).
-- Chaque article est converti au format des annonces StyleUp : identifiant `uk-<id>`, catégorie StyleUp, taille
-  (« M » pour les vêtements, « Taille unique » pour les accessoires), couleur devinée depuis le titre, prix en MAD
-  pour les filtres et prix d'origine en livres (£) affiché avec le badge « Boutique UK ».
-- Ces articles ne sont modifiables par personne (`userId: null`).
-- Si DummyJSON ne répond pas, les annonces des utilisateurs restent affichées.
-- La liste est gardée 10 minutes en mémoire pour limiter les appels.
-- Tests : `frontend/__tests__/externalCatalog.test.mjs`.
+- `backend/channel3.js` : une recherche Channel3 par catégorie StyleUp (robes, hauts, pantalons, jupes,
+  vestes, accessoires), puis conversion au format des annonces StyleUp : identifiant `uk-<id>`, prix en MAD
+  (pour les filtres) et prix d'origine en £, prix barré si soldé, couleur la plus proche de la palette de l'app,
+  marque, image principale, boutique et lien d'achat.
+- **Crédits** : 1 000 recherches gratuites par mois. Les résultats sont gardés en cache 12 h
+  (`backend/.channel3-cache.json`, non versionné) : 6 recherches par rafraîchissement.
+- Si Channel3 ne répond pas, les annonces des utilisateurs restent affichées.
+- Ces articles ne sont modifiables par personne (`userId: null`). La fiche propose « Voir sur <boutique> ».
+- Frontend : `src/services/externalCatalogService.js`, fusion dans `getProducts()` / `getProduct()`.
+- Tests : `cd backend && npm test`.
+
+## Configuration (chaque membre)
+
+La clé n'est **pas** sur GitHub. Demander la clé au chef de projet, puis créer le fichier `backend/.env` :
+
+```
+CHANNEL3_API_KEY=la_clé_reçue
+```
+
+Sans ce fichier, l'application fonctionne normalement mais sans la Boutique UK.

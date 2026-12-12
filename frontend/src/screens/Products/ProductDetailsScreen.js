@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -113,7 +113,8 @@ export default function ProductDetailsScreen({ navigation, route }) {
         <Text style={styles.price}>{formatPrice(product.price)}</Text>
         {product.external ? (
           <Text style={styles.published}>
-            Boutique UK · prix d'origine £{product.priceGBP.toFixed(2)}
+            Boutique UK · £{product.priceGBP.toFixed(2)}
+            {product.compareAtGBP ? ` (au lieu de £${product.compareAtGBP.toFixed(2)})` : ''}
             {product.brand ? ` · ${product.brand}` : ''}
           </Text>
         ) : (
@@ -152,6 +153,16 @@ export default function ProductDetailsScreen({ navigation, route }) {
             {sellerSince ? <Text style={styles.sellerMeta}>Membre depuis {sellerSince}</Text> : null}
           </View>
         </View>
+
+        {product.external && product.shopUrl ? (
+          <View style={styles.actions}>
+            <AppButton
+              title={`Voir sur ${product.shopDomain ?? 'la boutique'}`}
+              icon="open-outline"
+              onPress={() => Linking.openURL(product.shopUrl).catch(() => notify('Erreur', "Impossible d'ouvrir la boutique."))}
+            />
+          </View>
+        ) : null}
 
         {isOwner ? (
           <View style={styles.actions}>

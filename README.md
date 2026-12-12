@@ -73,6 +73,8 @@ Tests unitaires : `cd frontend && npm test`.
   publication avec photo de la galerie, modification et suppression de ses annonces (Profil → « Mes annonces »).
   Détails : `docs/etudiant2-catalogue.md`.
 
+**Boutique UK (optionnel)** : créer `backend/.env` avec `CHANNEL3_API_KEY=...` (clé à demander au chef de projet, jamais sur GitHub). Voir `docs/api-externe-boutique-uk.md`.
+
 ## API REST (contrat commun)
 
 | Méthode | Route | Auth | Description |

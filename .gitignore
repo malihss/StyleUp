@@ -9,4 +9,5 @@ web-build/
 
 # Base de données locale (données de test de chacun) : on versionne db.seed.json
 backend/db.json
+backend/.channel3-cache.json
 .claude/

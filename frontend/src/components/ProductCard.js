@@ -1,5 +1,6 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import ProductImage from './ProductImage';
 
 import { colors, fonts, radius, shadow, spacing } from '../theme/theme';
 import { formatPrice } from '../utils/format';
@@ -15,13 +16,7 @@ export default function ProductCard({ product, width, onPress, isOwn = false }) 
       accessibilityLabel={`${product.title}, ${formatPrice(product.price)}`}
     >
       <View style={styles.imageWrap}>
-        {product.image ? (
-          <Image source={{ uri: product.image }} style={styles.image} resizeMode="cover" />
-        ) : (
-          <View style={[styles.image, styles.noImage]}>
-            <Ionicons name="shirt-outline" size={38} color={colors.accent} />
-          </View>
-        )}
+        <ProductImage uri={product.image} style={styles.image} iconSize={38} />
         {isOwn ? (
           <View style={styles.ownBadge}>
             <Text style={styles.ownBadgeText}>Mon annonce</Text>
@@ -67,10 +62,6 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
-  },
-  noImage: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   ukBadge: {
     backgroundColor: colors.white,

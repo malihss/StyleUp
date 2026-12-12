@@ -75,7 +75,13 @@ const round2 = (value) => Math.round(value * 100) / 100;
 function toStyleUpProduct(item, category) {
   const offer = (item.offers || []).find((o) => o.price && o.price.currency === 'GBP') || (item.offers || [])[0] || {};
   const priceGBP = offer.price ? round2(offer.price.price) : null;
-  const mainImage = (item.images || []).find((image) => image.is_main_image) || (item.images || [])[0];
+  // Photo choisie : produit sur fond uni (hero), sinon porté (on_model), sinon la photo principale.
+  const images = item.images || [];
+  const mainImage =
+    images.find((image) => image.shot_type === 'hero') ||
+    images.find((image) => image.shot_type === 'on_model') ||
+    images.find((image) => image.is_main_image) ||
+    images[0];
   const shop = offer.domain || 'Boutique UK';
   return {
     id: `${PREFIX}${item.id}`,
@@ -162,13 +168,30 @@ async function getUkProducts() {
   return products;
 }
 
+// L'app reçoit l'adresse de la miniature (servie par notre API) au lieu de la photo d'origine.
+// `image` vaut '' si l'article n'a aucune photo : l'app affiche alors une image de remplacement.
+function withThumbnail(product) {
+  const source = product.imageSource || product.image;
+  return { ...product, imageSource: undefined, image: source ? `/shop/image/${product.id}` : '' };
+}
+
+// URL d'origine de la photo d'un article connu (pour imageProxy.js).
+const fetchedOne = new Map(); // articles chargés un par un (hors liste en cache)
+
+function findImageSource(id) {
+  const product = (cache.products || []).find((p) => p.id === id) || fetchedOne.get(id);
+  return product ? product.imageSource || product.image || null : null;
+}
+
 async function getUkProduct(id) {
   const rawId = String(id).startsWith(PREFIX) ? String(id).slice(PREFIX.length) : String(id);
   const cached = (cache.products || []).find((p) => p.id === `${PREFIX}${rawId}`);
   if (cached) return cached;
   // Détail gratuit chez Channel3 (ne consomme pas de crédit).
   const item = await callChannel3(`/products/${encodeURIComponent(rawId)}?country=GB&currency=GBP`);
-  return toStyleUpProduct(item);
+  const product = toStyleUpProduct(item);
+  fetchedOne.set(product.id, product);
+  return product;
 }
 
-module.exports = { getUkProducts, getUkProduct, toStyleUpProduct, nearestColor };
+module.exports = { getUkProducts, getUkProduct, toStyleUpProduct, nearestColor, withThumbnail, findImageSource };

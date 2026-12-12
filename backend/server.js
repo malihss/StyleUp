@@ -15,7 +15,8 @@ const jsonServer = require('json-server');
 const auth = require('json-server-auth');
 const jwt = require('jsonwebtoken');
 const { JWT_SECRET_KEY } = require('json-server-auth/dist/constants');
-const { getUkProduct, getUkProducts } = require('./channel3');
+const { findImageSource, getUkProduct, getUkProducts, withThumbnail } = require('./channel3');
+const { getThumbnail } = require('./imageProxy');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -63,8 +64,23 @@ async function sendShop(res, loader) {
 }
 
 app.use(jsonServer.defaults()); // logs, CORS
-app.get('/shop/products', requireUser, (req, res) => sendShop(res, getUkProducts));
-app.get('/shop/products/:id', requireUser, (req, res) => sendShop(res, () => getUkProduct(req.params.id)));
+app.get('/shop/products', requireUser, (req, res) =>
+  sendShop(res, async () => (await getUkProducts()).map(withThumbnail)),
+);
+app.get('/shop/products/:id', requireUser, (req, res) =>
+  sendShop(res, async () => withThumbnail(await getUkProduct(req.params.id))),
+);
+// Miniature JPEG d'un article de la Boutique UK (pas de token : une balise <Image> n'en envoie pas).
+app.get('/shop/image/:id', async (req, res) => {
+  const source = findImageSource(req.params.id);
+  if (!source) return res.status(404).end();
+  try {
+    const jpeg = await getThumbnail(source);
+    res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }).send(jpeg);
+  } catch {
+    res.status(502).end(); // photo d'origine introuvable : l'app affiche l'image de remplacement
+  }
+});
 app.use(jsonServer.bodyParser);
 app.use(lockOwner);
 app.use(jsonServer.rewriter(require('./routes.json'))); // /users -> /600/users, /products -> /640/products

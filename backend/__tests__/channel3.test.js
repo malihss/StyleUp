@@ -61,3 +61,23 @@ describe('nearestColor', () => {
     assert.equal(nearestColor(null), 'Multicolore');
   });
 });
+
+describe('photos de la Boutique UK', () => {
+  const { withThumbnail } = require('../channel3');
+
+  it('préfère la photo du produit sur fond uni (hero)', () => {
+    const product = toStyleUpProduct({
+      ...item,
+      images: [
+        { url: 'https://cdn.example/lifestyle.jpg', is_main_image: true, shot_type: 'lifestyle' },
+        { url: 'https://cdn.example/hero.jpg', is_main_image: false, shot_type: 'hero' },
+      ],
+    });
+    assert.equal(product.image, 'https://cdn.example/hero.jpg');
+  });
+
+  it('remplace la photo par l’adresse de la miniature, ou vide si aucune photo', () => {
+    assert.equal(withThumbnail({ id: 'uk-1', image: 'https://cdn.example/a.jpg' }).image, '/shop/image/uk-1');
+    assert.equal(withThumbnail({ id: 'uk-2', image: '' }).image, '');
+  });
+});

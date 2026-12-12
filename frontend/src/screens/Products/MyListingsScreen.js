@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import AppButton from '../../components/AppButton';
 import EmptyState from '../../components/EmptyState';
 import FormError from '../../components/FormError';
+import ProductImage from '../../components/ProductImage';
 import { useAuth } from '../../context/AuthContext';
 import useProductList from '../../hooks/useProductList';
 import { deleteProduct, getMyProducts } from '../../services/productService';
@@ -75,13 +76,7 @@ export default function MyListingsScreen({ navigation }) {
             accessibilityRole="button"
             accessibilityLabel={`Voir l'annonce ${item.title}`}
           >
-            {item.image ? (
-              <Image source={{ uri: item.image }} style={styles.thumb} resizeMode="cover" />
-            ) : (
-              <View style={[styles.thumb, styles.noThumb]}>
-                <Ionicons name="shirt-outline" size={26} color={colors.accent} />
-              </View>
-            )}
+            <ProductImage uri={item.image} style={styles.thumb} iconSize={26} />
             <View style={styles.info}>
               <Text style={styles.title} numberOfLines={2}>
                 {item.title}
@@ -189,10 +184,6 @@ const styles = StyleSheet.create({
     height: 98,
     borderRadius: radius.sm,
     backgroundColor: colors.accentLight,
-  },
-  noThumb: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   info: {
     flex: 1,

@@ -16,6 +16,7 @@ App  --GET /shop/products-->  notre API (backend/server.js + backend/channel3.js
 |---|---|---|
 | GET `/shop/products` | Bearer (utilisateur connecté) | articles de la Boutique UK (20 par catégorie) |
 | GET `/shop/products/:id` | Bearer | détail d'un article |
+| GET `/shop/image/:id` | — | miniature JPEG 800 px de la photo d'un article connu |
 
 - `backend/channel3.js` : une recherche Channel3 par catégorie StyleUp (robes, hauts, pantalons, jupes,
   vestes, accessoires), puis conversion au format des annonces StyleUp : identifiant `uk-<id>`, prix en MAD
@@ -23,6 +24,12 @@ App  --GET /shop/products-->  notre API (backend/server.js + backend/channel3.js
   marque, image principale, boutique et lien d'achat.
 - **Crédits** : 1 000 recherches gratuites par mois. Les résultats sont gardés en cache 12 h
   (`backend/.channel3-cache.json`, non versionné) : 6 recherches par rafraîchissement.
+- **Photos** : les photos d'origine des boutiques sont très lourdes (jusqu'à 2600 px, 800 Ko).
+  `backend/imageProxy.js` (bibliothèque `sharp`) les réduit à 800 px en JPEG (≈ 25 Ko) et les garde
+  dans `backend/.image-cache/` (non versionné). On choisit de préférence la photo du produit sur fond uni.
+- **Photo absente ou cassée** : le composant `frontend/src/components/ProductImage.js` affiche une image
+  de remplacement (cintre + « Photo indisponible »), avec un indicateur pendant le chargement.
+  Il est utilisé pour toutes les annonces (catalogue, détail, mes annonces).
 - Si Channel3 ne répond pas, les annonces des utilisateurs restent affichées.
 - Ces articles ne sont modifiables par personne (`userId: null`). La fiche propose « Voir sur <boutique> ».
 - Frontend : `src/services/externalCatalogService.js`, fusion dans `getProducts()` / `getProduct()`.

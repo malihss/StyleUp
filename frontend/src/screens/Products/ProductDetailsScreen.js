@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import AppButton from '../../components/AppButton';
 import Avatar from '../../components/Avatar';
+import ProductImage from '../../components/ProductImage';
 import FormError from '../../components/FormError';
 import { useAuth } from '../../context/AuthContext';
 import { deleteProduct, getProduct } from '../../services/productService';
@@ -96,13 +97,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {product.image ? (
-        <Image source={{ uri: product.image }} style={styles.image} resizeMode="cover" accessibilityLabel={product.title} />
-      ) : (
-        <View style={[styles.image, styles.noImage]}>
-          <Ionicons name="shirt-outline" size={64} color={colors.accent} />
-        </View>
-      )}
+      <ProductImage uri={product.image} style={styles.image} iconSize={64} accessibilityLabel={product.title} />
 
       <View style={styles.body}>
         <FormError message={error} />
@@ -207,10 +202,6 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 4 / 5,
     backgroundColor: colors.accentLight,
-  },
-  noImage: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   body: {
     padding: spacing.md,

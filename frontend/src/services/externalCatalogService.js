@@ -1,3 +1,4 @@
+import { API_URL } from '../utils/config';
 import { request } from './api';
 
 // Boutique UK : vrais articles de boutiques britanniques (Boden, etc.) fournis par l'API Channel3.
@@ -12,9 +13,15 @@ export const EXTERNAL_PREFIX = 'uk-';
 
 export const isExternalId = (id) => String(id).startsWith(EXTERNAL_PREFIX);
 
+// Le serveur renvoie l'adresse de la miniature (/shop/image/...) : on la complète avec l'URL de l'API.
+const withFullImageUrl = (product) =>
+  product.image && product.image.startsWith('/') ? { ...product, image: `${API_URL}${product.image}` } : product;
+
 export async function getExternalProducts() {
   const products = await request('/shop/products');
-  return products ?? [];
+  return (products ?? []).map(withFullImageUrl);
 }
 
-export const getExternalProduct = (id) => request(`/shop/products/${encodeURIComponent(id)}`);
+export async function getExternalProduct(id) {
+  return withFullImageUrl(await request(`/shop/products/${encodeURIComponent(id)}`));
+}

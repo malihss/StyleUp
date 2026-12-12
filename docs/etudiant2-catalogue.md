@@ -72,3 +72,11 @@ Décisions :
 **Application (build web Expo + backend réel, navigateur Chromium 390×844)** : connexion, accueil, recherche « jean », catalogue (8 articles), filtres taille + prix (2 résultats), réinitialisation, erreur fourchette de prix, détail d'une annonce d'autrui (pas de bouton Modifier), détail de sa propre annonce, validation du formulaire vide, sélection de photo, publication complète, Mes annonces (uniquement ses annonces), modification (prix et titre), suppression avec confirmation depuis Mes annonces et depuis la fiche. Aucune erreur console.
 
 **Non testé** : Expo Go sur téléphone / émulateur (iOS, Android), sélecteur de photo natif, boîtes de dialogue natives `Alert`, ouverture de l'écran d'édition sur l'annonce d'un autre (protégé côté serveur : test API n° 5).
+
+## Photos des annonces de démonstration
+
+Les 8 annonces de `backend/db.seed.json` utilisent de vraies photos libres de droits (licence Unsplash,
+usage gratuit), réduites en 480×600 et stockées en base64 comme les photos publiées depuis l'app :
+robe `o0Yy0gStZ5E`, jean `Tgbeg_lOuko`, pull `rz3sw-8VNCw`, veste `OhKUh4HI8Xk`, jupe `iG8DHxngQes`,
+sac `zxPo13geJ5U`, t-shirt `l1Qx95KnqVg`, pantalon `2THdTdKs0yU` (page : `https://unsplash.com/photos/<id>`).
+Pour les voir dans une base déjà créée : `cd backend && npm run reset-db` (remet aussi les comptes de démo).
